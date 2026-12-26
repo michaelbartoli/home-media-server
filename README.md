@@ -58,8 +58,9 @@ need to match any particular model.
   simplest to set up. NVIDIA cards can work too, but need extra setup that this guide doesn't cover. Without
   one, the processor does the work, which is slow for 4K. Files your devices can play directly need no
   converting.
-- **ARM computers**, such as a Raspberry Pi: all the apps have ARM versions, but this guide hasn't been tried on one.
-  Expect little or no live converting.
+- **Raspberry Pi and other ARM computers:** people do run similar setups on these, and all the apps have ARM
+  versions. This particular setup hasn't been run on one, so you may need to adjust a few things. Expect
+  little or no live converting.
 
 **Software:** Debian 13, installed in step 1. Ubuntu Server works too, with small differences noted in
 the guide. This guide doesn't cover Windows, macOS or ready-made NAS boxes.
