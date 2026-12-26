@@ -2,7 +2,7 @@
 
 Everything you need to run your own streaming service at home. You add a movie or show to a
 wish list; the server finds it, downloads it through a VPN, files it neatly, and it appears in Plex
-on your TV.
+on your TV. You can add your own CDs, DVDs and Blu-rays too.
 
 It is a set of free apps that run on one always-on computer. This repo holds the setup for all of
 them in a single file, and a guide for putting it together.
@@ -81,6 +81,8 @@ Do these in order.
 3. **[Connect the apps](docs/3-connect-the-apps.md)**: introduce them to each other and request your
    first show.
 4. **[Add books](docs/4-books.md)** (optional).
+5. **[Add your own discs](docs/5-add-your-own-discs.md)** (optional): copy CDs, DVDs, Blu-rays and audiobooks
+   you own onto the server.
 
 ## Look things up
 

@@ -105,5 +105,5 @@ If Plex says "Not authorized" or doesn't offer to set up the server, see
 That's the whole system working. If it gets stuck, [Troubleshooting](troubleshooting.md) goes through
 it step by step.
 
-Next: [add books](4-books.md), look at the [background helpers](../scripts/README.md), and read
+Next: [add books](4-books.md), [add your own discs](5-add-your-own-discs.md), look at the [background helpers](../scripts/README.md), and read
 [Maintenance](maintenance.md) so you know how to update and back up.

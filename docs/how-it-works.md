@@ -14,6 +14,9 @@
 
 Sonarr also keeps watching for new episodes, so this repeats without you.
 
+Discs you own skip all of this: you copy the files straight into the library. See
+[Add your own discs](5-add-your-own-discs.md).
+
 Books take a slightly different route, with a virus scan in the middle:
 **LazyLibrarian** → qBittorrent → scanner → LazyLibrarian → **Kavita** or **Audiobookshelf**.
 

@@ -114,3 +114,5 @@ Books library and choose the scan option to make it show up right away. To watch
 ```bash
 tail -f /var/log/download-scanner.log
 ```
+
+Next: [add your own discs](5-add-your-own-discs.md) (optional).
