@@ -77,15 +77,15 @@ It pauses for a minute or so while the VPN connects.
 Don't skip this. The first command shows your home address, the second the one qBittorrent uses:
 
 ```bash
-curl -s https://ipinfo.io/ip; echo
-docker exec qbittorrent curl -s https://ipinfo.io/ip; echo
+curl -s https://api.ipify.org; echo
+docker exec qbittorrent curl -s https://api.ipify.org; echo
 ```
 
-**They must be different.** Now check that downloads stop if the VPN does:
+You should see two addresses, and **they must be different.** Now check that downloads stop if the VPN does:
 
 ```bash
 docker stop gluetun
-docker exec qbittorrent curl -s -m 10 https://ipinfo.io/ip || echo "no connection - good"
+docker exec qbittorrent curl -s -m 10 https://api.ipify.org || echo "no connection - good"
 docker compose up -d --force-recreate gluetun qbittorrent
 ```
 
