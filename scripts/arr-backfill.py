@@ -13,7 +13,7 @@ Each run searches a small batch, oldest-searched first:
     EpisodeSearch for just the missing episodes.
 An item is not searched again for BACKFILL_RETRY_DAYS. The run is skipped entirely
 when the download staging disk is low or the queue is already busy, because staging
-usually shares the system SSD, and a full system disk breaks every app.
+often shares a disk with the system, and a full system disk breaks every app.
 
 Runs as a oneshot from artemis2-arr-backfill.timer. Use --dry-run to only report.
 """

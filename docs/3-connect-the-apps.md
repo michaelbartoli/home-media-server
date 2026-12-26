@@ -34,7 +34,9 @@ Open the options (the gear icon) and set:
 
 "Automatic" matters: without it, the folders you set next are ignored and nothing reaches your library.
 The seeding limit matters too: Sonarr and Radarr only clear a finished download once it has stopped. Without a time limit, unpopular
-downloads would never stop, and would slowly fill your system drive.
+downloads would never stop, and would slowly fill your drive.
+While a finished download is still being shared, it takes up space twice: once in downloads and once in
+your library. If space is tight, use a shorter time.
 
 Save. Then, in the left column, right-click **Categories**, choose **Add category**, and add these, all with
 the save path `/downloads/staging/arr-complete`:

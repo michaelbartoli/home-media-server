@@ -28,8 +28,8 @@ The VPN isn't connecting. Read `docker compose logs --tail 50 gluetun`, then che
 
 ### Plex won't start, with an error about `/dev/dri`
 
-The server has no graphics chip that Docker can use. Delete the two lines `devices:` and
-`- /dev/dri:/dev/dri` under `plex:` in `compose.yaml`.
+The server has no graphics chip that Docker can use. Set `GRAPHICS_DEVICE=/dev/null` in
+`.env`, then run `docker compose up -d`.
 
 ### "range of CPUs is from 0.01 to ..."
 
@@ -41,11 +41,11 @@ The folder belongs to another user, often because Docker created it. First check
 `PGID` in `.env` match what `id` shows. Then take the folders back:
 
 ```bash
-sudo chown -R "$USER": ~/docker ~/downloads
+sudo chown -R "$USER": ~/docker ~/downloads/
 sudo chown "$USER": /mnt/media /mnt/media/*
 ```
 
-If it says this but permissions are fine, the system drive may be full. See below.
+If it says this but permissions are fine, the drive may be [full](#the-drive-is-full).
 
 ### Plex says "Not authorized", or I can't find my server
 
@@ -102,7 +102,7 @@ up the connection described in [step 3](3-connect-the-apps.md#plex).
 
 ### The library is suddenly empty
 
-The library drive probably isn't attached. Run `df -h /mnt/media`. If it shows the size of your system drive,
+This applies if your library is on a separate drive, which probably isn't attached. Run `df -h /mnt/media`. If it shows the size of your system drive,
 stop the apps before they write to the wrong place, reconnect the drive, and start again:
 
 ```bash
@@ -112,28 +112,30 @@ df -h /mnt/media        # should now show the library drive's size
 docker compose up -d
 ```
 
-### The system drive is full
+### The drive is full
 
 Everything misbehaves when this happens: apps stop, and Plex says it can't convert video. Find out what is
 using the space:
 
 ```bash
-df -h /
-du -sh ~/downloads/staging/* ~/docker/*
+df -h / /mnt/media
+du -sh ~/downloads/staging/* ~/docker/* /mnt/media/*
 docker system df
 ```
 
 It's usually finished downloads in `arr-complete`: either still being shared (set the seeding limits in
 [step 3](3-connect-the-apps.md#qbittorrent)) or never imported. Remove them in qBittorrent, with their files,
-after checking that they are in your library.
+after checking that they are in your library. If the library itself has outgrown the drive, delete things you
+no longer want in Sonarr, Radarr or Plex, or [add a drive](maintenance.md#moving-the-library-to-another-drive).
 
 ### Video stutters
 
 In Plex, open **Settings → Dashboard** while it plays. If it says "Transcode" without "(hw)", the
-processor is doing the work. Turn on hardware acceleration (needs Plex Pass), or set the quality in the
+processor is doing the work. If your server has a graphics chip Plex can use, turn on
+hardware acceleration (needs Plex Pass). Otherwise, set the quality in the
 Plex app to **Original** so that no conversion is needed.
 
 ### The server gets hot or freezes
 
-Small PCs can overheat when they work hard for long. Clean the fan and vents first. Then set `PLEX_CPUS`
+Computers, especially small ones, can overheat when they work hard for long. Clean the fan and vents first. Then set `PLEX_CPUS`
 in `.env` to about half the number that `nproc` shows, and run `docker compose up -d`.

@@ -12,7 +12,7 @@ Run these in the `~/media-server` folder.
 | Read an app's messages | `docker compose logs --tail 50 sonarr` (LazyLibrarian's are in `~/docker/books/lazylibrarian/config/log`) |
 | Stop everything | `docker compose down` |
 | Start everything, or apply a change to `.env` | `docker compose up -d` |
-| Check free space | `df -h / /mnt/media` |
+| Check free space | `df -h / /mnt/media` (both lines are the same if you have one drive) |
 
 The apps start by themselves when the server does. Always restart Gluetun and qBittorrent together:
 qBittorrent loses its connection if Gluetun restarts alone. After restarting the server, check
@@ -66,6 +66,34 @@ Then install any background helpers again.
 
 The library is usually too big to back up. RAID helps if a drive fails, but not if you delete something.
 Keep a separate copy of anything you couldn't download again, such as home videos.
+
+## Moving the library to another drive
+
+If you started with one drive and it's filling up, you can move the library to a new one. The apps won't
+notice, because the folder keeps its name.
+
+1. Stop the apps and set the current library aside:
+
+   ```bash
+   docker compose down
+   sudo mv /mnt/media /mnt/media-old
+   ```
+
+2. Set up the new drive with [these steps](1-prepare-the-server.md#use-a-separate-drive). Don't go on until
+   `df -h /mnt/media` shows the new drive's size.
+3. Copy everything over, which can take hours, and start the apps:
+
+   ```bash
+   cp -a /mnt/media-old/. /mnt/media/
+   docker compose up -d
+   ```
+
+4. Play a few things in Plex. When you're sure that everything is there, delete the old copy to free the
+   space. This can't be undone:
+
+   ```bash
+   sudo rm -r /mnt/media-old
+   ```
 
 ## Using it away from home
 

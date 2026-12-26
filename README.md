@@ -36,21 +36,30 @@ Sonarr, Radarr, Lidarr and Prowlarr are often called "the arr stack" because of 
 
 ## What you need
 
-**A computer that stays on.** A small Intel mini PC is ideal.
+**A computer that stays on.** An old desktop, a laptop, a mini PC or a home-built server all work. You don't
+need to match any particular model.
 
-| | Minimum | Comfortable | The server this was built on |
+| | Minimum | Comfortable | Example: the server this was built on |
 |---|---|---|---|
-| Processor | Any 64-bit Intel or AMD | Intel Core, 8th generation or newer, with built-in graphics | Intel NUC8BEH (Core i5-8259U) |
+| Processor | Any 64-bit processor | One with built-in graphics that Plex can use (see below) | Intel Core i5, 8th generation |
 | Memory | 8 GB | 16 GB | 32 GB (the apps use about 4 GB) |
-| System drive | 250 GB SSD | 500 GB SSD or more | 500 GB SSD |
-| Library drive | Any size; an external USB drive is fine | 4 TB or more | Four 6 TB drives in a USB-C enclosure |
+| Storage | One drive with 250 GB free | 4 TB or more, on one drive or several | A 500 GB SSD, plus four 6 TB hard drives |
 | Network | Wi-Fi works | Ethernet cable | Ethernet |
 
-- **Why Intel graphics?** When a TV or phone can't play a file as it is, Plex has to convert it live.
-  Intel's built-in graphics do this easily; a processor alone struggles, above all with 4K.
-- **Why a big system drive?** Downloads land there before moving to the library, and one 4K movie can
-  be 60 to 100 GB. A full system drive stops every app.
-- **How big a library?** Roughly 5 to 15 GB per HD movie and 1 to 3 GB per HD episode.
+- **One drive or several?** Either works. Everything can live on a single drive, or you can keep the library
+  on a second one, inside the computer or connected by USB. Step 1 covers both.
+- **Hard drive or SSD?** Either works. If you have both, put the system and app settings on the SSD, which makes
+  the apps feel quicker, and the library on the hard drive.
+- **How much space?** Roughly 5 to 15 GB per HD movie, 1 to 3 GB per HD episode, and up to 100 GB for a 4K
+  movie. Leave room for downloads too: a finished one can take up space twice until it stops being shared.
+  A full drive stops every app.
+- **Do I need a graphics chip?** No. It helps when a TV or phone can't play a file as it is, so Plex has to
+  convert it live. The built-in graphics in most Intel processors since about 2017 do this easily, and are the
+  simplest to set up. NVIDIA cards can work too, but need extra setup that this guide doesn't cover. Without
+  one, the processor does the work, which is slow for 4K. Files your devices can play directly need no
+  converting.
+- **ARM computers**, such as a Raspberry Pi: all the apps have ARM versions, but this guide hasn't been tried on one.
+  Expect little or no live converting.
 
 **Software:** Debian 13, installed in step 1. Ubuntu Server works too, with small differences noted in
 the guide. This guide doesn't cover Windows, macOS or ready-made NAS boxes.
@@ -66,8 +75,8 @@ the guide. This guide doesn't cover Windows, macOS or ready-made NAS boxes.
 
 Do these in order.
 
-1. **[Prepare the server](docs/1-prepare-the-server.md)**: install Debian, attach the library drive,
-   install Docker.
+1. **[Prepare the server](docs/1-prepare-the-server.md)**: install Debian, decide where your library
+   goes, install Docker.
 2. **[Install the apps](docs/2-install-the-apps.md)**: fill in your settings and start everything.
 3. **[Connect the apps](docs/3-connect-the-apps.md)**: introduce them to each other and request your
    first show.

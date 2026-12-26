@@ -39,6 +39,7 @@ The file explains each setting. You must:
 - replace `yourname` in the folder paths (run `whoami` if unsure)
 - set your time zone
 - fill in the VPN section
+- if your server has no `/dev/dri` folder, set `GRAPHICS_DEVICE=/dev/null`
 
 In `nano`, save with Ctrl+O then Enter, and leave with Ctrl+X.
 

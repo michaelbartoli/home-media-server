@@ -22,8 +22,8 @@ Books take a slightly different route, with a virus scan in the middle:
 
 ## Where everything lives
 
-There are three main folders, set in `.env`. Keeping them apart means you can replace or back up one
-without touching the others.
+There are three main folders, set in `.env`. They can all be on one drive, or
+on different ones. Keeping them apart means you can replace or back up one without touching the others.
 
 ```
 ~/docker/                      SETTINGS (CONFIG_DIR). Small but precious: back this up.

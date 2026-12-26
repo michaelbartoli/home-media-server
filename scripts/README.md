@@ -12,7 +12,7 @@ everything else working first.
 | **`library-scan`** | Checks new files in your library for viruses and for programs disguised as videos. Recommended. | Hourly | none |
 | **`arr-reaper`** | When a TV or movie download turns out to be fake, removes it and finds another. Recommended. | Every 15 min | `arr.env` |
 | **`dead-torrents`** | When nobody has shared a TV or movie download for 7 days, gives up on it and finds another. Recommended. | Every 30 min | `arr.env` and `qbittorrent.env` |
-| `arr-backfill` | Slowly searches for older movies and episodes that were never found | Every 2 hours | `arr.env` |
+| `arr-backfill` | Slowly searches for older movies and episodes that were never found. Pauses when less than 120 GB is free; on a smaller drive, lower `BACKFILL_MIN_FREE_GB` near the top of the script. | Every 2 hours | `arr.env` |
 | `queue-janitor` | Moves downloads nobody is sharing to the back of the queue so they don't block others | Every 15 min | `qbittorrent.env` |
 | `categorizer` | Gives a category to torrents you add to qBittorrent by hand | Every 5 min | `qbittorrent.env` |
 | `default-audio` | Makes videos with several languages start in the original one | Every 10 min | `arr.env` |

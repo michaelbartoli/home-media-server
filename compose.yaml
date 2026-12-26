@@ -166,9 +166,9 @@ services:
       - ${CONFIG_DIR}/plex/transcode:/transcode
       - ${MEDIA_DIR}:/media
     # The graphics chip, used to convert video without loading the processor. If your server has no
-    # /dev/dri folder, Plex won't start until you delete these two lines.
+    # /dev/dri folder, set GRAPHICS_DEVICE=/dev/null in .env.
     devices:
-      - /dev/dri:/dev/dri
+      - ${GRAPHICS_DEVICE:-/dev/dri}:${GRAPHICS_DEVICE:-/dev/dri}
     cpus: ${PLEX_CPUS:-0} # most processor threads it may use; 0 = no limit
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:32400/identity"]
