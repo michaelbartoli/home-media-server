@@ -1,0 +1,13 @@
+[Unit]
+Description=Download Scanner (ClamAV + inotify)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/scan-downloads.sh
+Restart=always
+RestartSec=5
+User=__USER__
+
+[Install]
+WantedBy=multi-user.target

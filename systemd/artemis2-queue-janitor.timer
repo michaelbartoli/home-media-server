@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Artemis2 qBittorrent queue janitor every 15 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Unit=artemis2-queue-janitor.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Artemis2 missing-item backfill every 2 hours
+
+[Timer]
+OnBootSec=20min
+OnUnitActiveSec=2h
+Unit=artemis2-arr-backfill.service
+
+[Install]
+WantedBy=timers.target

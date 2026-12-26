@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Artemis2 fake-release reaper every 15 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Unit=artemis2-arr-reaper.service
+
+[Install]
+WantedBy=timers.target

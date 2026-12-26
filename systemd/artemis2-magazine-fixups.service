@@ -1,0 +1,8 @@
+[Unit]
+Description=Artemis2 LazyLibrarian magazine fixups (double issues, year-only names, .opf covers)
+After=network.target docker.service
+
+[Service]
+Type=oneshot
+User=__USER__
+ExecStart=/usr/bin/python3 -I __HOME__/bin/ll-magazine-fixups.py

@@ -1,0 +1,19 @@
+# Your real settings and passwords. Only .env.example belongs in git.
+.env
+*.env
+!*.env.example
+
+# Runtime state / data — bind-mounted by absolute host paths, never lives here
+config/
+db/
+cache/
+lib/
+transcode/
+
+# Logs and scratch files
+*.log
+cookies.txt
+
+# OS cruft
+.DS_Store
+__pycache__/

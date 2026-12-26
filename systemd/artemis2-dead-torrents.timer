@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Artemis2 dead-torrent rule every 30 minutes
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=30min
+Unit=artemis2-dead-torrents.service
+
+[Install]
+WantedBy=timers.target

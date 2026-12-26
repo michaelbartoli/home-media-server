@@ -1,0 +1,10 @@
+[Unit]
+Description=Mirror Hardcover shelves into Kavita every 3 hours
+
+[Timer]
+OnBootSec=30min
+OnUnitActiveSec=3h
+Unit=artemis2-hardcover-sync.service
+
+[Install]
+WantedBy=timers.target

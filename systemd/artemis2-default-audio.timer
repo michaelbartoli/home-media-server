@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Artemis2 default-audio fixer every 10 minutes
+
+[Timer]
+OnBootSec=6min
+OnUnitActiveSec=10min
+Unit=artemis2-default-audio.service
+
+[Install]
+WantedBy=timers.target

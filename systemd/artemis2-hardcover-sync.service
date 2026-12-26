@@ -1,0 +1,9 @@
+[Unit]
+Description=Artemis2 Hardcover shelves -> Kavita (read, currently reading, want to read)
+After=network.target docker.service
+
+[Service]
+Type=oneshot
+User=__USER__
+Nice=10
+ExecStart=/usr/bin/python3 -I __HOME__/bin/hardcover-kavita-sync.py

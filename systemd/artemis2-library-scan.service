@@ -1,0 +1,11 @@
+[Unit]
+Description=Scan newly imported media library files for fake/malicious content
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=__USER__
+Nice=19
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+ExecStart=/usr/local/bin/scan-library-new.sh

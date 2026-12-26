@@ -1,0 +1,9 @@
+[Unit]
+Description=Hourly scan of newly imported media library files
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target

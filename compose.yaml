@@ -1,0 +1,274 @@
+# The whole media server, in one file.
+#
+#   1. Copy .env.example to .env and fill it in.
+#   2. Run:  docker compose up -d
+#
+# Lines like ${MEDIA_DIR} are filled in from your .env file, so you should rarely need to edit
+# this one. docs/how-it-works.md explains what each app does and how they fit together.
+#
+# How to read a service:
+#   volumes:  "folder on the server : folder the app sees"
+#   ports:    "port on the server : port inside the container"
+#   profiles: this app is optional, and only starts if its profile is listed in COMPOSE_PROFILES
+#             in .env. Apps without a profile always start.
+
+name: media-server
+
+services:
+
+  # ============================================================================================
+  # DOWNLOADING
+  # ============================================================================================
+
+  # Gluetun: the VPN connection. qBittorrent sends all its traffic through this container, so if
+  # the VPN drops, downloads stop instead of leaking out over your home connection.
+  gluetun:
+    image: qmcgaw/gluetun:latest
+    container_name: gluetun
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      # These belong to qBittorrent. They are listed here because it borrows Gluetun's network.
+      - 8080:8080 # qBittorrent web page
+      - 6881:6881/tcp # torrent traffic from your own network
+      - 6881:6881/udp
+    environment:
+      - TZ=${TZ:?set TZ in .env}
+      - VPN_SERVICE_PROVIDER=${VPN_SERVICE_PROVIDER:?set VPN_SERVICE_PROVIDER in .env}
+      - VPN_TYPE=wireguard
+      - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY:?set WIREGUARD_PRIVATE_KEY in .env}
+      - WIREGUARD_ADDRESSES=${WIREGUARD_ADDRESSES:?set WIREGUARD_ADDRESSES in .env}
+      - SERVER_CITIES=${VPN_CITY:-}
+      - FIREWALL_INPUT_PORTS=6881
+    healthcheck:
+      test: ["CMD", "/gluetun-entrypoint", "healthcheck"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    restart: always
+
+  # qBittorrent: the download client.  http://YOUR-SERVER-IP:8080
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    network_mode: "service:gluetun" # this line is what forces it through the VPN
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      - PUID=${PUID:?set PUID in .env}
+      - PGID=${PGID:?set PGID in .env}
+      - TZ=${TZ}
+      - WEBUI_PORT=8080
+    volumes:
+      - ${CONFIG_DIR:?set CONFIG_DIR in .env}/qbittorrent/config:/config
+      - ${DOWNLOADS_DIR:?set DOWNLOADS_DIR in .env}:/downloads
+    restart: unless-stopped
+
+  # ============================================================================================
+  # FINDING AND ORGANISING
+  # ============================================================================================
+
+  # Prowlarr: holds your list of search sites ("indexers") and shares it with Sonarr, Radarr and
+  # Lidarr, so you only set them up once.  http://YOUR-SERVER-IP:9696
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/arr/prowlarr/config:/config
+    ports:
+      - 9696:9696
+    restart: unless-stopped
+
+  # FlareSolverr: gets Prowlarr past the "checking your browser" page some indexers show. It has no
+  # web page of its own; Prowlarr reaches it at http://flaresolverr:8191.
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    environment:
+      - LOG_LEVEL=info
+      - TZ=${TZ}
+    restart: unless-stopped
+
+  # Sonarr: TV shows. Watches for new episodes, sends them to qBittorrent, then renames the files
+  # and moves them into your library.  http://YOUR-SERVER-IP:8989
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/arr/sonarr/config:/config
+      - ${DOWNLOADS_DIR}:/downloads
+      - ${MEDIA_DIR:?set MEDIA_DIR in .env}:/media
+    ports:
+      - 8989:8989
+    restart: unless-stopped
+
+  # Radarr: the same thing for movies.  http://YOUR-SERVER-IP:7878
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/arr/radarr/config:/config
+      - ${DOWNLOADS_DIR}:/downloads
+      - ${MEDIA_DIR}:/media
+    ports:
+      - 7878:7878
+    restart: unless-stopped
+
+  # Lidarr: the same thing for music. Optional.  http://YOUR-SERVER-IP:8686
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:latest
+    container_name: lidarr
+    profiles: [music]
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/arr/lidarr/config:/config
+      - ${DOWNLOADS_DIR}:/downloads
+      - ${MEDIA_DIR}:/media
+    ports:
+      - 8686:8686
+    restart: unless-stopped
+
+  # ============================================================================================
+  # WATCHING AND LISTENING
+  # ============================================================================================
+
+  # Plex: streams your library to TVs, phones and browsers.  http://YOUR-SERVER-IP:32400/web
+  plex:
+    image: plexinc/pms-docker:latest
+    container_name: plex
+    network_mode: host # lets TVs and phones on your network find it
+    environment:
+      - PLEX_UID=${PUID}
+      - PLEX_GID=${PGID}
+      - TZ=${TZ}
+      - VERSION=docker
+      - PLEX_CLAIM=${PLEX_CLAIM:-} # only used the first time it starts
+    volumes:
+      - ${CONFIG_DIR}/plex/config:/config
+      - ${CONFIG_DIR}/plex/transcode:/transcode
+      - ${MEDIA_DIR}:/media
+    # The graphics chip, used to convert video without loading the processor. If your server has no
+    # /dev/dri folder, Plex won't start until you delete these two lines.
+    devices:
+      - /dev/dri:/dev/dri
+    cpus: ${PLEX_CPUS:-0} # most processor threads it may use; 0 = no limit
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:32400/identity"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # ============================================================================================
+  # BOOKS (optional: add "books" to COMPOSE_PROFILES, then follow docs/4-books.md)
+  # ============================================================================================
+
+  # LazyLibrarian: finds and organises ebooks, audiobooks and magazines, the way Sonarr does for TV.
+  # http://YOUR-SERVER-IP:5299
+  lazylibrarian:
+    image: lscr.io/linuxserver/lazylibrarian:latest
+    container_name: lazylibrarian
+    profiles: [books]
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/books/lazylibrarian/config:/config
+      # Only the "verified" folder, on purpose: LazyLibrarian can then only import files that the
+      # download scanner has already checked for viruses.
+      - ${DOWNLOADS_DIR}/staging/verified:/downloads/staging/verified
+      - ${MEDIA_DIR}/reading/books:/books
+      - ${MEDIA_DIR}/reading/audiobooks:/audiobooks
+      - ${MEDIA_DIR}/reading/magazines:/magazines
+    ports:
+      - 5299:5299
+    # `docker logs lazylibrarian` shows nothing, on purpose: at startup it prints the qBittorrent
+    # password. Read its own log files in ${CONFIG_DIR}/books/lazylibrarian/config/log instead.
+    logging:
+      driver: none
+    restart: unless-stopped
+
+  # Kavita: a website for reading ebooks, comics, manga and magazines. Can also email books to a
+  # Kindle. It can read the library but not change it (":ro").  http://YOUR-SERVER-IP:5000
+  kavita:
+    image: lscr.io/linuxserver/kavita:latest
+    container_name: kavita
+    profiles: [books]
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/books/kavita/config:/config
+      - ${MEDIA_DIR}/reading:/reading:ro
+    ports:
+      - 5000:5000
+    cpus: ${BOOKS_CPUS:-0}
+    restart: unless-stopped
+
+  # Audiobookshelf: plays audiobooks, with phone apps. Kavita can't play audio, so this is separate.
+  # http://YOUR-SERVER-IP:13378
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:latest
+    container_name: audiobookshelf
+    profiles: [books]
+    user: ${PUID}:${PGID}
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${CONFIG_DIR}/books/audiobookshelf/config:/config
+      - ${CONFIG_DIR}/books/audiobookshelf/metadata:/metadata
+      - ${MEDIA_DIR}/reading/audiobooks:/audiobooks:ro
+    ports:
+      - 13378:80
+    cpus: ${BOOKS_CPUS:-0}
+    restart: unless-stopped
+
+  # ============================================================================================
+  # UPDATE CHECKS (optional: add "updates" to COMPOSE_PROFILES)
+  # ============================================================================================
+
+  # Watchtower: checks daily for new versions of everything above and downloads them, but never
+  # installs them (MONITOR_ONLY). It publishes the result as Prometheus metrics, so it is only
+  # useful if you run Prometheus. To update your apps, see docs/maintenance.md.
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: watchtower
+    profiles: [updates]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - TZ=${TZ}
+      - WATCHTOWER_MONITOR_ONLY=true
+      # Daily at 7 AM. Avoid 2-5 AM, when Plex does its own nightly maintenance.
+      - WATCHTOWER_SCHEDULE=0 0 7 * * *
+      - WATCHTOWER_CLEANUP=true
+      - DOCKER_API_VERSION=1.44
+      - WATCHTOWER_HTTP_API_METRICS=true
+      - WATCHTOWER_HTTP_API_TOKEN=${WATCHTOWER_HTTP_API_TOKEN:-}
+      # Allow an on-demand check through the API. This normally turns the schedule off, so
+      # PERIODIC_POLLS is needed to keep it.
+      - WATCHTOWER_HTTP_API_UPDATE=true
+      - WATCHTOWER_HTTP_API_PERIODIC_POLLS=true
+    ports:
+      - 8088:8080
+    restart: always

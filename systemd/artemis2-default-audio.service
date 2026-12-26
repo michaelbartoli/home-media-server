@@ -1,0 +1,12 @@
+[Unit]
+Description=Artemis2 default-audio fixer (flag the original-language track as default in new MKVs)
+After=network.target docker.service
+
+[Service]
+Type=oneshot
+User=__USER__
+Nice=19
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+EnvironmentFile=__ARR_ENV__
+ExecStart=/usr/bin/python3 -I __HOME__/bin/fix-default-audio.py

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Artemis2 LazyLibrarian magazine fixups every hour
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=1h
+Unit=artemis2-magazine-fixups.service
+
+[Install]
+WantedBy=timers.target
