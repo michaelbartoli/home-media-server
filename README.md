@@ -32,16 +32,7 @@ You don't need to have run a server or used Docker before.
 
 Sonarr, Radarr, Lidarr and Prowlarr are often called "the arr stack" because of their names.
 
-```mermaid
-flowchart LR
-    You([You add a show]) --> Sonarr[Sonarr / Radarr]
-    Sonarr -- searches --> Prowlarr
-    Sonarr -- sends the download --> qBittorrent
-    qBittorrent -- through the VPN --> Internet((Internet))
-    qBittorrent -- finished file --> Sonarr
-    Sonarr -- renames and files it --> Library[(Your library)]
-    Library --> Plex --> TV([Your TV])
-```
+![You add a show in Sonarr or Radarr. It searches through Prowlarr and sends the download to qBittorrent, which uses the internet through the VPN. The finished file goes back to Sonarr or Radarr, which renames it and files it in your library. Plex plays it on your TV.](docs/images/overview.png)
 
 ## What you need
 

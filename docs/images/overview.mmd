@@ -1,0 +1,9 @@
+%% Source of overview.png. To change the picture, edit this, paste it into https://mermaid.live, and export a PNG.
+flowchart LR
+    You([You add a show]) --> Sonarr[Sonarr / Radarr]
+    Sonarr -- searches --> Prowlarr
+    Sonarr -- sends the download --> qBittorrent
+    qBittorrent -- through the VPN --> Internet((Internet))
+    qBittorrent -- finished file --> Sonarr
+    Sonarr -- renames and files it --> Library[(Your library)]
+    Library --> Plex --> TV([Your TV])
